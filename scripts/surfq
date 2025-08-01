@@ -3,7 +3,7 @@
 unit=$1
 
 case $unit in
-    audio)
+    audio|power)
         ;;
     *)
         exit
@@ -17,6 +17,22 @@ _query_audio() {
         || volume=$(awk '{ print $3 }' <<< "$device")
 
     printf "%3s\n" "$volume"
+}
+
+_query_power() {
+    battery=/sys/class/power_supply/BAT1
+    capacity=$(cat "$battery/capacity")
+
+    if grep -q Charging "$battery/status"; then
+        style="%{F#99cc99}"
+        capacity="+$capacity"
+    elif [ "$capacity" -lt 16 ]; then
+        style="%{F#f2777a}"
+    else
+        style="%{F#ffcc66}"
+    fi
+
+    printf "%s%3s\n" "$style" "$capacity"
 }
 
 $!_query_${unit}
