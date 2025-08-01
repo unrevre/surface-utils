@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+unit=$1
+
+case $unit in
+    audio)
+        ;;
+    *)
+        exit
+        ;;
+esac
+
+_query_audio() {
+    device=$(amixer get Master | tail -1)
+    grep -q off <<< "$device" \
+        && volume=" - " \
+        || volume=$(awk '{ print $3 }' <<< "$device")
+
+    printf "%3s\n" "$volume"
+}
+
+$!_query_${unit}
