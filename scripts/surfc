@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+
+unit=$1
+
+case $unit in
+    audio)
+        action=$2
+        ;;
+    *)
+        exit
+        ;;
+esac
+
+_control_audio() {
+    case $action in
+        toggle|*-|*+)
+            amixer set Master "$action"
+            ;;
+        *)
+            exit
+            ;;
+    esac
+
+    [ -n "$DISPLAY" ] && {
+        volume="$(surfq -c audio)"
+
+        notify-send -e -a "volume" \
+            -h string:x-dunst-stack-tag:note-volume \
+            "VOL: [$volume]"
+
+        herbstclient emit_hook audio "$volume"
+    }
+}
+
+$!_control_${unit}
