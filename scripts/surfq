@@ -1,5 +1,26 @@
 #!/usr/bin/env bash
 
+_help() {
+    echo -e "usage: surfq [unit] [...]\n"
+    echo -e "   -h, --help       show (this) help message"
+    echo -e "   -c, --colour     style output (lemonbar format)"
+}
+
+ARGS=()
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -h|--help)      _help; exit 0;;
+        -c|--colour)    colour=1; shift;;
+        -*)             echo -e "invalid option: $1\n"; exit 1;;
+        *)              ARGS+=("$1"); shift;;
+    esac
+done
+
+set -- "${ARGS[@]}"
+
+[ $# -lt 1 ] && { echo -e "required argument: [unit]\n"; exit 1; }
+
 unit=$1
 
 case $unit in
@@ -16,6 +37,7 @@ _query_audio() {
         && volume=" - " \
         || volume=$(awk '{ print $3 }' <<< "$device")
 
+    [ -n "$colour" ] && echo -n "%{F#f99157}"
     printf "%3s\n" "$volume"
 }
 
@@ -32,7 +54,8 @@ _query_power() {
         style="%{F#ffcc66}"
     fi
 
-    printf "%s%3s\n" "$style" "$capacity"
+    [ -n "$colour" ] && echo -n "$style"
+    printf "%3s\n" "$capacity"
 }
 
 $!_query_${unit}
