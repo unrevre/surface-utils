@@ -4,6 +4,7 @@ _help() {
     echo -e "usage: surfq [unit] [...]\n"
     echo -e "   -h, --help       show (this) help message"
     echo -e "   -c, --colour     style output (lemonbar format)"
+    echo -e "   -n, --notify     enable notifications where available"
 }
 
 ARGS=()
@@ -12,6 +13,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         -h|--help)      _help; exit 0;;
         -c|--colour)    colour=1; shift;;
+        -n|--notify)    notify=1; shift;;
         -*)             echo -e "invalid option: $1\n"; exit 1;;
         *)              ARGS+=("$1"); shift;;
     esac
@@ -50,6 +52,14 @@ _query_power() {
         capacity="+$capacity"
     elif [ "$capacity" -lt 16 ]; then
         style="%{F#f2777a}"
+
+        [ -n "$notify" ] && {
+            notify-send -e -a "battery" -u critical \
+                -h string:x-dunst-stack-tag:note-battery \
+                "[!] BAT: [$capacity]"
+        }
+    elif [ "$capacity" -lt 25 ]; then
+        style="%{F#f99157}"
     else
         style="%{F#ffcc66}"
     fi
